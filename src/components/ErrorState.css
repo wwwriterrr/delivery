@@ -18,6 +18,10 @@
   flex-shrink: 0;
 }
 
+.error-state--info .error-state__icon {
+  color: var(--color-accent);
+}
+
 .error-state__title {
   font-family: var(--font-heading);
   font-size: 22px;

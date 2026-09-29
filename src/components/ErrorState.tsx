@@ -11,11 +11,20 @@ interface Props {
    * is guesswork, and support is the only path that actually resolves it.
    */
   action?: ReactNode;
+  /**
+   * "info" is for dead ends that are not failures — a book that is already on
+   * sale, say: the icon loses its alarm colour and the block stops being an
+   * alert for screen readers.
+   */
+  tone?: "error" | "info";
 }
 
-export function ErrorState({ title, message, action }: Props) {
+export function ErrorState({ title, message, action, tone = "error" }: Props) {
   return (
-    <div className="error-state" role="alert">
+    <div
+      className={`error-state${tone === "info" ? " error-state--info" : ""}`}
+      role={tone === "info" ? "status" : "alert"}
+    >
       <svg
         className="error-state__icon"
         viewBox="0 0 48 48"

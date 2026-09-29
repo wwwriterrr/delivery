@@ -101,7 +101,14 @@ export interface GuestOrder extends Order {
   uuid: string;
 }
 
+/**
+ * "preorder" is the only status the form is for. "for_sale" means the book is
+ * already out, "default" means the preorder has not been announced yet.
+ */
+export type BookStatus = "default" | "preorder" | "for_sale";
+
 export interface BookInfo {
+  status: BookStatus;
   title: string;
   description: string;
   author: string;

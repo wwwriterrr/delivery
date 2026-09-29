@@ -40,7 +40,19 @@ interface FieldErrors {
 }
 
 const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-const NAME_PATTERN = /^[a-zA-ZА-Яа-яЁёЀ-ӿ\-'\s]{2,}$/;
+// СДЭК hands the parcel over against a passport, so the name has to be written
+// the way it is there — in Cyrillic. Latin gets its own message: it is almost
+// always a keyboard left on the wrong layout, and saying so is the fix.
+const NAME_PATTERN = /^[А-Яа-яЁёЀ-ӿ\-'\s]{2,}$/;
+const LATIN_PATTERN = /[a-z]/i;
+
+function nameError(value: string): string | undefined {
+  const name = value.trim();
+  if (!name) return "Введите ФИО";
+  if (LATIN_PATTERN.test(name)) return "Укажите ФИО кириллицей, латиница не допускается";
+  if (!NAME_PATTERN.test(name)) return "Введите корректное ФИО";
+  return undefined;
+}
 
 export function PreorderPage() {
   const { slug = "" } = useParams<{ slug: string }>();
@@ -167,7 +179,8 @@ export function PreorderPage() {
       setMapVisible(false);
 
       const newErrors: FieldErrors = {};
-      if (!fullName.trim()) newErrors.fullName = "Введите ФИО";
+      const fullNameError = nameError(fullName);
+      if (fullNameError) newErrors.fullName = fullNameError;
       if (!phone.replace(/\D/g, "")) newErrors.phone = "Введите номер телефона";
       else if (!isCompletePhone(phone)) newErrors.phone = "Введите полный номер телефона";
       if (!email.trim()) newErrors.email = "Введите email";
@@ -198,8 +211,8 @@ export function PreorderPage() {
   const validateAll = useCallback((): boolean => {
     const newErrors: FieldErrors = {};
 
-    if (!fullName.trim()) newErrors.fullName = "Введите ФИО";
-    else if (!NAME_PATTERN.test(fullName.trim())) newErrors.fullName = "Введите корректное ФИО";
+    const fullNameError = nameError(fullName);
+    if (fullNameError) newErrors.fullName = fullNameError;
 
     if (!phone.replace(/\D/g, "")) newErrors.phone = "Введите номер телефона";
     else if (!isCompletePhone(phone)) newErrors.phone = "Введите полный номер телефона";
@@ -212,7 +225,7 @@ export function PreorderPage() {
   }, [fullName, phone, email]);
 
   const detailsComplete =
-    fullName.trim().length > 0 &&
+    nameError(fullName) === undefined &&
     isCompletePhone(phone) &&
     EMAIL_PATTERN.test(email.trim()) &&
     confirmedPoint !== null;
@@ -309,6 +322,34 @@ export function PreorderPage() {
     );
   }
 
+  // The form is only for a book that is actually taking preorders. Anything
+  // else is decided once, from the first answer about the book.
+  if (book.status === "for_sale") {
+    return (
+      <div className="app">
+        <h1 className="app__title">Оформление предзаказа</h1>
+        <ErrorState
+          tone="info"
+          title="Книга уже в продаже"
+          message={`«${book.title}» вышла в продажу, поэтому предзаказ на неё больше не оформляется.`}
+        />
+      </div>
+    );
+  }
+
+  if (book.status !== "preorder") {
+    return (
+      <div className="app">
+        <h1 className="app__title">Оформление предзаказа</h1>
+        <ErrorState
+          tone="info"
+          title="Предзаказ пока не открыт"
+          message="Информация о предзаказе этой книги появится позже."
+        />
+      </div>
+    );
+  }
+
   if (orderSuccess) {
     return (
       <div className="app">
@@ -384,6 +425,11 @@ export function PreorderPage() {
           <div className="bento-card__title">
             Контактные данные <span className="required-mark">*</span>
           </div>
+          <div className="delivery-note">
+            Эти данные нужны службе СДЭК для оформления доставки. Пожалуйста, указывайте свои
+            личные данные корректно: ФИО — как в паспорте, по нему посылку выдадут в пункте
+            выдачи.
+          </div>
           <div className="form-fields">
             <div className="form-field">
               <label className="form-field__label" htmlFor="fullName">
@@ -400,8 +446,17 @@ export function PreorderPage() {
                 aria-invalid={errors.fullName ? true : undefined}
                 aria-describedby={errors.fullName ? "fullName-error" : undefined}
                 onChange={(e) => {
-                  setFullName(e.target.value);
-                  if (errors.fullName) setErrors((prev) => ({ ...prev, fullName: undefined }));
+                  const value = e.target.value;
+                  setFullName(value);
+                  // Latin is flagged the moment it is typed rather than on
+                  // submit: by then the whole name is in the wrong layout.
+                  const latin = LATIN_PATTERN.test(value);
+                  if (latin || errors.fullName) {
+                    setErrors((prev) => ({
+                      ...prev,
+                      fullName: latin ? nameError(value) : undefined,
+                    }));
+                  }
                 }}
               />
               {errors.fullName && (
