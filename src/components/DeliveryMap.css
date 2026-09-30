@@ -1,9 +1,12 @@
-/* Hide attribution and zoom controls */
-.map-container .leaflet-bottom.leaflet-right,
+/* Hide the unused control corners. The attribution in the bottom-right one
+   stays: OSM's licence and CARTO's terms require it. */
 .map-container .leaflet-bottom.leaflet-left,
-.map-container .leaflet-top.leaflet-right,
-.map-container .leaflet-control-attribution {
+.map-container .leaflet-top.leaflet-right {
   display: none !important;
+}
+
+.map-container .leaflet-control-attribution {
+  font-size: 10px;
 }
 
 /* Cluster style */

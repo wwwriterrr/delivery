@@ -34,6 +34,48 @@ export const CDEK_ENDPOINTS = {
   balance: apiUrl("/api/v1/users/balance/"),
 } as const;
 
+const OSM_CREDIT =
+  '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors';
+
+/**
+ * The tile provider is picked at build time through VITE_MAP_PROVIDER, so it
+ * is ours to switch and never something a reader can flip.
+ *
+ * - "osm" (the default): OpenStreetMap's own servers. No key, but the usage
+ *   policy asks for light traffic.
+ * - "carto": CARTO's light basemap. Needs VITE_CARTO_API_KEY; without one
+ *   CARTO serves an "API key required" watermark instead of the map, so a
+ *   missing key falls back to OSM rather than shipping that.
+ *
+ * The key is only read when CARTO is chosen, so an OSM build does not carry it.
+ * When it is carried it is public: the browser fetches the tiles itself.
+ */
+const requestedProvider = import.meta.env.VITE_MAP_PROVIDER === "carto" ? "carto" : "osm";
+const cartoKey: string =
+  requestedProvider === "carto" ? (import.meta.env.VITE_CARTO_API_KEY ?? "") : "";
+
+if (requestedProvider === "carto" && !cartoKey) {
+  console.warn("VITE_MAP_PROVIDER=carto but VITE_CARTO_API_KEY is not set: using OpenStreetMap.");
+}
+
+export const MAP_PROVIDER: "osm" | "carto" = cartoKey ? "carto" : "osm";
+
+const MAP_TILES = {
+  osm: {
+    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: OSM_CREDIT,
+  },
+  carto: {
+    url: `https://{s}.basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(cartoKey)}`,
+    attribution: `${OSM_CREDIT} &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>`,
+  },
+} as const;
+
+export const MAP_TILE_URL = MAP_TILES[MAP_PROVIDER].url;
+
+/** Both the OpenStreetMap licence and CARTO's terms require a visible credit. */
+export const MAP_ATTRIBUTION = MAP_TILES[MAP_PROVIDER].attribution;
+
 /** Hard cap on one preorder — anything larger is a wholesale conversation. */
 export const MAX_BOOKS_PER_ORDER = 20;
 

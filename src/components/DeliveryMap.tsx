@@ -1,11 +1,12 @@
 import { useEffect, useRef } from "react";
-import { MapContainer, TileLayer, useMap } from "react-leaflet";
+import { AttributionControl, MapContainer, TileLayer, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import "leaflet.markercluster/dist/MarkerCluster.css";
 import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 import L from "leaflet";
 import "leaflet.markercluster";
 import type { DeliveryPoint } from "../services/cdekApi";
+import { MAP_ATTRIBUTION, MAP_TILE_URL } from "../constants";
 import { PointSchedule } from "./PointSchedule";
 import { PointTypeBadge } from "./PointTypeBadge";
 import { POINT_KIND_LABEL, pointKind } from "../utils/points";
@@ -212,10 +213,9 @@ export const DeliveryMap: React.FC<Props> = ({
         zoomControl={false}
         attributionControl={false}
       >
-        <TileLayer
-          url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-          maxZoom={19}
-        />
+        {/* No "Leaflet" prefix: only the data and tile credits are required. */}
+        <AttributionControl position="bottomright" prefix={false} />
+        <TileLayer url={MAP_TILE_URL} attribution={MAP_ATTRIBUTION} maxZoom={19} />
         <ReCenter center={center} />
         <PanToSelected point={selectedPoint} />
         <ClusterMarkers
