@@ -87,6 +87,9 @@ export function BookCard({
               </span>
             </div>
           )}
+          {book.status === "for_sale" && (
+            <p className="book-card__delivery">Доставка СДЭК входит в стоимость</p>
+          )}
         </div>
       </div>
       <ExpandableText className="book-card__description" text={book.description} />

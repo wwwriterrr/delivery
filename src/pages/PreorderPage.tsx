@@ -59,7 +59,10 @@ export function PreorderPage() {
   const session = useSession();
   const { book, error: bookError, loading: bookLoading } = useBookInfo(slug);
 
-  useDocumentTitle(book ? `Предзаказ: ${book.title}` : "Оформление предзаказа");
+  const isForSale = book?.status === "for_sale";
+  const orderNoun = isForSale ? "заказ" : "предзаказ";
+  const checkoutTitle = isForSale ? "Оформление заказа" : "Оформление предзаказа";
+  useDocumentTitle(book ? `${isForSale ? "Заказ" : "Предзаказ"}: ${book.title}` : "Оформление заказа");
 
   const [quantity, setQuantity] = useState(1);
   const [consentGiven, setConsentGiven] = useState(false);
@@ -237,7 +240,7 @@ export function PreorderPage() {
   const handleSubmit = useCallback(async () => {
     // Without book data there is no price: submitting here would create a
     // guest invoice for 0 ₽ with an "undefined" description.
-    if (!book || !confirmedPoint || !validateAll()) return;
+    if (!book || !["preorder", "for_sale"].includes(book.status) || !confirmedPoint || !validateAll()) return;
 
     setSubmitting(true);
     setSubmitError(null);
@@ -278,7 +281,7 @@ export function PreorderPage() {
             name: fullName.trim(),
             email: email.trim(),
             phone: toBackendPhone(phone),
-            description: `Предзаказ книги ${book.author}: ${book.title}`,
+            description: `${isForSale ? "Заказ" : "Предзаказ"} книги ${book.author}: ${book.title}`,
             // The invoice has to match the order created a moment ago, so the
             // amount is the same arithmetic the form has been showing.
             amount: book.price * quantity,
@@ -292,12 +295,12 @@ export function PreorderPage() {
       setSubmitError(
         errorMessage(err, {
           auth: "Сессия истекла. Обновите страницу и попробуйте снова.",
-          server: "Не удалось оформить предзаказ. Попробуйте ещё раз через минуту.",
+          server: `Не удалось оформить ${orderNoun}. Попробуйте ещё раз через минуту.`,
         })
       );
       setSubmitting(false);
     }
-  }, [book, confirmedPoint, validateAll, fullName, phone, email, slug, quantity, authenticated]);
+  }, [book, confirmedPoint, validateAll, fullName, phone, email, slug, quantity, authenticated, isForSale, orderNoun]);
 
   // Nothing renders until both the book and the session are known: guessing
   // either makes the price and the consent checkbox flip after first paint.
@@ -313,34 +316,20 @@ export function PreorderPage() {
   if (bookError || !book) {
     return (
       <div className="app">
-        <h1 className="app__title">Оформление предзаказа</h1>
+        <h1 className="app__title">{checkoutTitle}</h1>
         <ErrorState
-          title="Не удалось открыть предзаказ"
+          title="Не удалось открыть заказ"
           message={bookError ?? "Информация о книге недоступна."}
         />
       </div>
     );
   }
 
-  // The form is only for a book that is actually taking preorders. Anything
-  // else is decided once, from the first answer about the book.
-  if (book.status === "for_sale") {
+  // Только доступные для заказа книги: предзаказ и уже поступившие в продажу.
+  if (book.status !== "preorder" && book.status !== "for_sale") {
     return (
       <div className="app">
-        <h1 className="app__title">Оформление предзаказа</h1>
-        <ErrorState
-          tone="info"
-          title="Книга уже в продаже"
-          message={`«${book.title}» вышла в продажу, поэтому предзаказ на неё больше не оформляется.`}
-        />
-      </div>
-    );
-  }
-
-  if (book.status !== "preorder") {
-    return (
-      <div className="app">
-        <h1 className="app__title">Оформление предзаказа</h1>
+        <h1 className="app__title">{checkoutTitle}</h1>
         <ErrorState
           tone="info"
           title="Предзаказ пока не открыт"
@@ -353,7 +342,7 @@ export function PreorderPage() {
   if (orderSuccess) {
     return (
       <div className="app">
-        <PaymentSuccess showOrdersLink />
+        <PaymentSuccess showOrdersLink isPreorder={!isForSale} />
       </div>
     );
   }
@@ -367,7 +356,7 @@ export function PreorderPage() {
   if (authenticated && balance && balance.books < totalPrice) {
     return (
       <div className="app">
-        <h1 className="app__title">Оформление предзаказа</h1>
+        <h1 className="app__title">{checkoutTitle}</h1>
         <BalanceLine books={balance.books} short checking={session.checking} />
         {/* The book stays on screen: it is what the reader came for, and the
             shortfall only makes sense next to what it is a shortfall for. The
@@ -385,7 +374,7 @@ export function PreorderPage() {
           message={
             quantity > 1
               ? `${quantity} ${bookLabel(quantity)} по ${book.price} — это ${totalPrice} ${bukaLabel(totalPrice)}, а на вашем счету ${balance.books}. Уменьшите количество или пополните баланс.`
-              : `Книга стоит ${book.price} ${bukaLabel(book.price)}, а на вашем счету ${balance.books}. Пополните баланс, и предзаказ можно будет оформить.`
+              : `Книга стоит ${book.price} ${bukaLabel(book.price)}, а на вашем счету ${balance.books}. Пополните баланс, и ${orderNoun} можно будет оформить.`
           }
           action={
             <a className="error-state__link" href={TOPUP_URL}>
@@ -399,7 +388,7 @@ export function PreorderPage() {
 
   return (
     <div className="app">
-      <h1 className="app__title">Оформление предзаказа</h1>
+      <h1 className="app__title">{checkoutTitle}</h1>
 
       {balance && <BalanceLine books={balance.books} checking={session.checking} />}
 

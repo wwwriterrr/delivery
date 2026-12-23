@@ -89,7 +89,7 @@ export function PaySuccessPage() {
 
   return (
     <div className="app">
-      <PaymentSuccess />
+      <PaymentSuccess isPreorder={order?.book.status === "preorder"} />
 
       {order && (
         <div className="orders-list orders-list--center">

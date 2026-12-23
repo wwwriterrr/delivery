@@ -68,6 +68,21 @@ export default defineConfig(({ mode }) => {
     base: '/',
     build: {
       assetsDir: ASSETS_DIR,
+      // Один CSS-файл с постоянным именем для подключения в Django-шаблоне.
+      cssCodeSplit: false,
+      rolldownOptions: {
+        // Входной index.js может загружаться с ?v=. Не экспортируем из него
+        // общие зависимости: иначе lazy-чанки импортируют index.js без ?v=
+        // и создают второй экземпляр React и повторный mount приложения.
+        preserveEntrySignatures: 'strict',
+        output: {
+          entryFileNames: `${ASSETS_DIR}/index.js`,
+          chunkFileNames: `${ASSETS_DIR}/[name]-[hash].js`,
+          assetFileNames: (asset) => asset.names.some((name) => name.endsWith('.css'))
+            ? `${ASSETS_DIR}/index.css`
+            : `${ASSETS_DIR}/[name]-[hash][extname]`,
+        },
+      },
     },
     server: {
       port: Number(process.env.PORT) || 5173,

@@ -29,7 +29,7 @@ export function useBookInfo(slug: string): BookInfoState {
         setBook(null);
         setError(
           errorMessage(err, {
-            notFound: "Такой книги нет — возможно, предзаказ уже завершён или ссылка устарела.",
+            notFound: "Такой книги нет — возможно, ссылка устарела.",
             server: "Не удалось загрузить информацию о книге. Попробуйте через несколько минут.",
           })
         );

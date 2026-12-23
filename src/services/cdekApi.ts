@@ -68,6 +68,7 @@ export interface DeliveryPoint {
 }
 
 export interface Book {
+  status?: BookStatus;
   id: string | number;
   name: string;
   descr?: string;
@@ -102,8 +103,8 @@ export interface GuestOrder extends Order {
 }
 
 /**
- * "preorder" is the only status the form is for. "for_sale" means the book is
- * already out, "default" means the preorder has not been announced yet.
+ * "preorder" opens the preorder form, "for_sale" opens the regular order form.
+ * "default" means ordering has not been announced yet.
  */
 export type BookStatus = "default" | "preorder" | "for_sale";
 

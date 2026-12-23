@@ -102,3 +102,10 @@
   font-weight: 700;
   color: var(--color-accent);
 }
+
+.book-card__delivery {
+  margin: 4px 0 0;
+  color: var(--color-accent);
+  font-size: 14px;
+  line-height: 1.5;
+}

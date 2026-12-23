@@ -14,9 +14,10 @@ import "./PaymentSuccess.css";
 interface Props {
   /** Only a signed-in reader has an orders page worth linking to. */
   showOrdersLink?: boolean;
+  isPreorder?: boolean;
 }
 
-export function PaymentSuccess({ showOrdersLink = false }: Props) {
+export function PaymentSuccess({ showOrdersLink = false, isPreorder = true }: Props) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -42,8 +43,10 @@ export function PaymentSuccess({ showOrdersLink = false }: Props) {
       <h1 className="payment-success__title">Оплата прошла успешно!</h1>
 
       <p className="payment-success__text">
-        Предзаказ оформлен. Отправка заказа осуществляется в течение 45-60 дней после оплаты. При
-        отправке заказа вы получите уведомление на почту, указанную в форме. После этого статус
+        {isPreorder
+          ? "Предзаказ оформлен. Отправка заказа осуществляется в течение 45-60 дней после оплаты. "
+          : "Заказ оформлен. "}
+        При отправке заказа вы получите уведомление на почту, указанную в форме. После этого статус
         заказа можно будет отслеживать в личном кабинете СДЭК.
       </p>
 

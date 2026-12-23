@@ -70,7 +70,7 @@ export function OrdersPage() {
 
       {orders.length === 0 ? (
         <p className="orders-empty">
-          Заказов пока нет. Как только вы оформите предзаказ, он появится здесь.
+          Заказов пока нет. Как только вы оформите заказ, он появится здесь.
         </p>
       ) : (
         <div className="orders-list">
